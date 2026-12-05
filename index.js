@@ -118,3 +118,47 @@ ichibanSushiMenu.forEach(menu => {
 let cart = []
 let trasaction = []
 let message = ""
+
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+})
+
+const ask = (question) => new Promise(resolve => rl.question(question, answer => resolve(answer.trim())))
+
+const clearScreen = () => {
+  if(process.stdout.isTTY) process.stdout.write("\x1b[2J\x1b[3J\x1b[H")
+}
+
+const showMessage = () => {
+  if (message) {
+    console.log(`\n${message}`)
+    message = ''
+  }
+}
+
+const start = async () => {
+  clearScreen()
+  console.log("\n========================================")
+  console.log("       🍣 ICHIBAN SUSHI CLI 🍣          ")
+  console.log("========================================")
+  console.log("1. Menu List per Category")
+  console.log("2. View Cart & Checkout")
+  console.log("3. Transaction History")
+  console.log("0. Exit")
+  console.log("----------------------------------------")
+  showMessage()
+
+  const choice = await ask("Select Option (number): ")
+  switch (choice) {
+    case "0":
+      console.log("\nArigatou gozaimasu! Goodbye!")
+      rl.close()
+    case "1":
+      console.log(categories)
+    default:
+      message = "Invalide Option. Please choose the Option Number 0-3 !!!"
+  }
+}
+
+start()
