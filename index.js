@@ -108,57 +108,375 @@ const ichibanSushiMenu = [
   { id: 91, name: "Milo", category: "Beverages", price: 16500 },
 ];
 
-const categories = []
-ichibanSushiMenu.forEach(menu => {
-  if (!categories.includes(menu.category)) {
-    categories.push(menu.category)
+const categories = [];
+ichibanSushiMenu.forEach((item) => {
+  if (!categories.includes(item.category)) {
+    categories.push(item.category);
   }
-})
+});
 
-let cart = []
-let trasaction = []
-let message = ""
+let cart = [];
+let transactions = [];
+let message = "";
+
+let screen = "main";
+let currentCategory = null;
+let pendingItem = null;
+let lastTransaction = null;
+let orderCount = 0;
 
 const rl = readline.createInterface({
   input: process.stdin,
-  output: process.stdout
-})
+  output: process.stdout,
+});
 
-const ask = (question) => new Promise(resolve => rl.question(question, answer => resolve(answer.trim())))
-
-const clearScreen = () => {
-  if(process.stdout.isTTY) process.stdout.write("\x1b[2J\x1b[3J\x1b[H")
+function clearScreen() {
+  if (process.stdout.isTTY) {
+    process.stdout.write("\x1b[2J\x1b[3J\x1b[H");
+  }
 }
 
-const showMessage = () => {
+function showMessage() {
   if (message) {
-    console.log(`\n${message}`)
-    message = ''
+    console.log(`\n${message}`);
+    message = "";
   }
 }
 
-const start = async () => {
-  clearScreen()
-  console.log("\n========================================")
-  console.log("       🍣 ICHIBAN SUSHI CLI 🍣          ")
-  console.log("========================================")
-  console.log("1. Menu List per Category")
-  console.log("2. View Cart & Checkout")
-  console.log("3. Transaction History")
-  console.log("0. Exit")
-  console.log("----------------------------------------")
-  showMessage()
+function formatRupiah(amount) {
+  return `Rp ${amount.toLocaleString("id-ID")}`;
+}
 
-  const choice = await ask("Select Option (number): ")
-  switch (choice) {
-    case "0":
-      console.log("\nArigatou gozaimasu! Goodbye!")
-      rl.close()
+function parseWholeNumber(text) {
+  const value = Number(text);
+  return Number.isInteger(value) ? value : NaN;
+}
+
+function getCategoryItems(category) {
+  return ichibanSushiMenu.filter((item) => item.category === category);
+}
+
+function getCartTotal() {
+  let total = 0;
+  cart.forEach((item) => {
+    total += item.price * item.qty;
+  });
+  return total;
+}
+
+function printCategoryItems() {
+  console.log(`\n--- ${currentCategory.toUpperCase()} ---`);
+  getCategoryItems(currentCategory).forEach((item) => {
+    console.log(`[ID: ${item.id}] ${item.name} - ${formatRupiah(item.price)}`);
+  });
+}
+
+function drawMain() {
+  console.log("\n========================================");
+  console.log("       🍣 ICHIBAN SUSHI CLI 🍣          ");
+  console.log("========================================");
+  console.log("1. Menu List per Category");
+  console.log("2. View Cart & Checkout");
+  console.log("3. Transaction History");
+  console.log("0. Exit");
+  console.log("----------------------------------------");
+  showMessage();
+  process.stdout.write("Select option: ");
+}
+
+function drawCategories() {
+  console.log("\n--- MENU CATEGORIES ---");
+  categories.forEach((cat, index) => {
+    console.log(`${index + 1}. ${cat}`);
+  });
+  console.log("0. Back to Main Menu");
+  showMessage();
+  process.stdout.write("\nChoose category number: ");
+}
+
+function drawItems() {
+  printCategoryItems();
+  console.log("\nEnter item ID to add to cart (or 0 to go back):");
+  showMessage();
+  process.stdout.write("> ");
+}
+
+function drawQuantity() {
+  printCategoryItems();
+  showMessage();
+  process.stdout.write(`Quantity for ${pendingItem.name}: `);
+}
+
+function drawCart() {
+  console.log("\n--- YOUR CART ---");
+  if (cart.length === 0) {
+    console.log("Your cart is currently empty.");
+    process.stdout.write("\nPress Enter to go back... ");
+    return;
+  }
+  cart.forEach((item, index) => {
+    const subtotal = item.price * item.qty;
+    console.log(
+      `${index + 1}. ${item.name} (${item.qty}x @ ${formatRupiah(item.price)}) = ${formatRupiah(subtotal)}`
+    );
+  });
+  console.log("----------------------------------------");
+  console.log(`TOTAL: ${formatRupiah(getCartTotal())}`);
+  showMessage();
+  console.log("\n1. Checkout");
+  console.log("2. Remove Item");
+  console.log("3. Clear Cart");
+  console.log("0. Back to Main Menu");
+  process.stdout.write("> ");
+}
+
+function drawRemove() {
+  console.log("\n--- YOUR CART ---");
+  cart.forEach((item, index) => {
+    console.log(`${index + 1}. ${item.name} (${item.qty}x)`);
+  });
+  showMessage();
+  process.stdout.write("Enter item number to remove (0 to cancel): ");
+}
+
+function drawCustomer() {
+  console.log("\n--- YOUR CART ---");
+  console.log(`TOTAL: ${formatRupiah(getCartTotal())}`);
+  process.stdout.write("Enter customer name: ");
+}
+
+function drawHistory() {
+  console.log("\n--- TRANSACTION HISTORY (SESSION) ---");
+  if (transactions.length === 0) {
+    console.log("No transactions recorded yet in this session.");
+  } else {
+    transactions.forEach((trx, index) => {
+      console.log(`\n#${index + 1} | ${trx.id} | ${trx.date} | Customer: ${trx.customer}`);
+      trx.items.forEach((item) => {
+        console.log(`   - ${item.name} (${item.qty}x) : ${formatRupiah(item.price * item.qty)}`);
+      });
+      console.log(`   Total Paid: ${formatRupiah(trx.total)}`);
+    });
+  }
+  process.stdout.write("\nPress Enter to go back... ");
+}
+
+function drawReceipt() {
+  console.log("\n========================================");
+  console.log("          PAYMENT SUCCESSFUL!           ");
+  console.log(`Order ID : ${lastTransaction.id}`);
+  console.log(`Customer : ${lastTransaction.customer}`);
+  console.log(`Total    : ${formatRupiah(lastTransaction.total)}`);
+  console.log("========================================");
+  process.stdout.write("\nPress Enter to continue... ");
+}
+
+function draw() {
+  if (screen === null) return;
+  clearScreen();
+  switch (screen) {
+    case "main":
+      drawMain();
+      break;
+    case "categories":
+      drawCategories();
+      break;
+    case "items":
+      drawItems();
+      break;
+    case "quantity":
+      drawQuantity();
+      break;
+    case "cart":
+      drawCart();
+      break;
+    case "remove":
+      drawRemove();
+      break;
+    case "customer":
+      drawCustomer();
+      break;
+    case "history":
+      drawHistory();
+      break;
+    case "receipt":
+      drawReceipt();
+      break;
+  }
+}
+
+function addToCart(item, qty) {
+  const existing = cart.find((c) => c.id === item.id);
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    cart.push({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      qty: qty,
+    });
+  }
+  message = `[+] Added ${qty}x ${item.name} to cart.`;
+}
+
+function handleMain(answer) {
+  switch (answer) {
     case "1":
-      console.log(categories)
+      screen = "categories";
+      break;
+    case "2":
+      screen = "cart";
+      break;
+    case "3":
+      screen = "history";
+      break;
+    case "0":
+      console.log("\nArigatou gozaimasu! Goodbye!");
+      screen = null;
+      rl.close();
+      break;
     default:
-      message = "Invalide Option. Please choose the Option Number 0-3 !!!"
+      message = "[!] Invalid option. Please choose 0-3.";
   }
 }
 
-start()
+function handleCategories(answer) {
+  if (answer === "0") {
+    screen = "main";
+    return;
+  }
+  const catIndex = parseWholeNumber(answer) - 1;
+  if (catIndex >= 0 && catIndex < categories.length) {
+    currentCategory = categories[catIndex];
+    screen = "items";
+  } else {
+    message = "[!] Invalid category number.";
+  }
+}
+
+function handleItems(answer) {
+  if (answer === "0") {
+    screen = "categories";
+    return;
+  }
+  const selectedItem = getCategoryItems(currentCategory).find(
+    (item) => item.id === parseWholeNumber(answer)
+  );
+  if (!selectedItem) {
+    message = "[!] Item ID not found in this category.";
+  } else {
+    pendingItem = selectedItem;
+    screen = "quantity";
+  }
+}
+
+function handleQuantity(answer) {
+  const qty = parseWholeNumber(answer);
+  if (isNaN(qty) || qty <= 0) {
+    message = "[!] Quantity must be a positive number.";
+  } else {
+    addToCart(pendingItem, qty);
+    screen = "items";
+  }
+}
+
+function handleCart(answer) {
+  if (cart.length === 0) {
+    screen = "main";
+    return;
+  }
+  switch (answer) {
+    case "0":
+      screen = "main";
+      break;
+    case "1":
+      screen = "customer";
+      break;
+    case "2":
+      screen = "remove";
+      break;
+    case "3":
+      cart = [];
+      message = "[-] Cart cleared.";
+      screen = "main";
+      break;
+    default:
+      message = "[!] Invalid option.";
+  }
+}
+
+function handleRemove(answer) {
+  if (answer === "0") {
+    screen = "cart";
+    return;
+  }
+  const idx = parseWholeNumber(answer) - 1;
+  if (idx >= 0 && idx < cart.length) {
+    const removed = cart.splice(idx, 1)[0];
+    message = `[-] Removed ${removed.name} from cart.`;
+  } else {
+    message = "[!] Invalid item number.";
+  }
+  screen = "cart";
+}
+
+function handleCustomer(answer) {
+  orderCount += 1;
+  lastTransaction = {
+    id: `TRX-${String(orderCount).padStart(3, "0")}`,
+    customer: answer || "Guest",
+    date: new Date().toLocaleString("id-ID"),
+    items: [...cart],
+    total: getCartTotal(),
+  };
+  transactions.push(lastTransaction);
+  cart = [];
+  screen = "receipt";
+}
+
+function handleHistory() {
+  screen = "main";
+}
+
+function handleReceipt() {
+  screen = "main";
+}
+
+rl.on("line", (input) => {
+  const answer = input.trim();
+
+  switch (screen) {
+    case "main":
+      handleMain(answer);
+      break;
+    case "categories":
+      handleCategories(answer);
+      break;
+    case "items":
+      handleItems(answer);
+      break;
+    case "quantity":
+      handleQuantity(answer);
+      break;
+    case "cart":
+      handleCart(answer);
+      break;
+    case "remove":
+      handleRemove(answer);
+      break;
+    case "customer":
+      handleCustomer(answer);
+      break;
+    case "history":
+      handleHistory(answer);
+      break;
+    case "receipt":
+      handleReceipt(answer);
+      break;
+  }
+
+  draw();
+});
+
+draw();
