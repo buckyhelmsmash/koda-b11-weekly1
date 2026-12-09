@@ -351,6 +351,15 @@ const my = {
       callback(list[i], i);
     }
   },
+
+  printGacha(lines) {
+    if (Math.random() >= 0.2) {
+      throw new Error("Printer ink is empty.");
+    }
+    for (let i = 0; i < lines.length; i++) {
+      console.log(lines[i]);
+    }
+  },
 };
 
 const app = {
@@ -601,16 +610,30 @@ const app = {
     return Promise.resolve();
   },
 
-  printReceipt(transaction) {
-    try {
-      console.log("\n========================================");
-      console.log("          PAYMENT SUCCESSFUL!           ");
-      console.log(`Order ID : ${transaction.id}`);
-      console.log(`Customer : ${transaction.customer}`);
-      console.log(`Total    : ${this.formatRupiah(transaction.total)}`);
-      console.log("========================================");
-    } catch (error) {
-      throw new Error("Receipt could not be printed.");
+  async printReceipt(transaction) {
+    const lines = [
+      "\n========================================",
+      "          PAYMENT SUCCESSFUL!           ",
+      `Order ID : ${transaction.id}`,
+      `Customer : ${transaction.customer}`,
+      `Total    : ${this.formatRupiah(transaction.total)}`,
+      "========================================",
+    ];
+
+    let printed = false;
+    while (!printed) {
+      this.clearScreen();
+      try {
+        my.printGacha(lines);
+        printed = true;
+      } catch (error) {
+        console.log("\n========================================");
+        console.log("          RECEIPT NOT PRINTED          ");
+        console.log(`Order ID : ${transaction.id}`);
+        console.log("The printer ink is empty. Your order is saved.");
+        console.log("========================================");
+        await this.ask("\nPress Enter to try again...");
+      }
     }
   },
 
@@ -622,7 +645,7 @@ const app = {
           return false;
         }
 
-        return this.validateCart().then(() => {
+        return this.validateCart().then(async () => {
           const transaction = {
             id: `TRX-${Date.now().toString().slice(-5)}`,
             customer: customerName || "Guest",
@@ -635,7 +658,7 @@ const app = {
           this.cart = [];
 
           this.clearScreen();
-          this.printReceipt(transaction);
+          await this.printReceipt(transaction);
 
           return this.ask("\nPress Enter to continue...").then(() => true);
         });
