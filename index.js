@@ -360,6 +360,27 @@ const my = {
       console.log(lines[i]);
     }
   },
+
+  sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  },
+
+  async showLoading(durationMs) {
+    if (!process.stdout.isTTY) {
+      await this.sleep(durationMs);
+      return;
+    }
+
+    const width = 20;
+    const step = 50;
+    for (let elapsed = 0; elapsed <= durationMs; elapsed += step) {
+      const filled = Math.round((elapsed / durationMs) * width);
+      const bar = "#".repeat(filled) + "-".repeat(width - filled);
+      process.stdout.write(`\rPrinting receipt [${bar}]`);
+      await this.sleep(step);
+    }
+    process.stdout.write("\x1b[K");
+  },
 };
 
 const app = {
@@ -625,6 +646,7 @@ const app = {
     while (!printed) {
       attempt += 1;
       this.clearScreen();
+      await my.showLoading(100 + attempt * 200);
       try {
         my.printGacha(lines, attempt);
         printed = true;
