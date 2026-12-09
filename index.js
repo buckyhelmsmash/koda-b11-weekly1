@@ -633,7 +633,6 @@ const app = {
         console.log("          RECEIPT NOT PRINTED          ");
         console.log(`Order ID : ${transaction.id}`);
         console.log(`Attempt ${attempt} failed. The printer ink is empty.`);
-        console.log("Your order is saved.");
         console.log("========================================");
         await this.ask("\nPress Enter to try again...");
       }
