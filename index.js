@@ -352,8 +352,8 @@ const my = {
     }
   },
 
-  printGacha(lines) {
-    if (Math.random() >= 0.2) {
+  printGacha(lines, attempt) {
+    if (attempt < 4 && Math.random() >= 0.2) {
       throw new Error("Printer ink is empty.");
     }
     for (let i = 0; i < lines.length; i++) {
@@ -621,16 +621,19 @@ const app = {
     ];
 
     let printed = false;
+    let attempt = 0;
     while (!printed) {
+      attempt += 1;
       this.clearScreen();
       try {
-        my.printGacha(lines);
+        my.printGacha(lines, attempt);
         printed = true;
       } catch (error) {
         console.log("\n========================================");
         console.log("          RECEIPT NOT PRINTED          ");
         console.log(`Order ID : ${transaction.id}`);
-        console.log("The printer ink is empty. Your order is saved.");
+        console.log(`Attempt ${attempt} failed. The printer ink is empty.`);
+        console.log("Your order is saved.");
         console.log("========================================");
         await this.ask("\nPress Enter to try again...");
       }
