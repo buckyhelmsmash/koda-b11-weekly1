@@ -345,6 +345,12 @@ const my = {
     }
     return result;
   },
+
+  each(list, callback) {
+    for (let i = 0; i < list.length; i++) {
+      callback(list[i], i);
+    }
+  },
 };
 
 const app = {
@@ -438,7 +444,7 @@ const app = {
     while (true) {
       this.clearScreen();
       console.log("\n--- MENU CATEGORIES ---");
-      categories.forEach((cat, index) => {
+      my.each(categories, (cat, index) => {
         console.log(`${index + 1}. ${cat}`);
       });
       this.showNavigation("B. Back", "M. Back to Main Menu");
@@ -584,50 +590,64 @@ const app = {
     }
   },
 
-  async checkout(total) {
-    const customerName = await this.ask("Enter customer name (C to cancel): ");
-
-    if (customerName.toUpperCase() === "C") {
-      this.message = "[-] Checkout cancelled.";
-      return false;
-    }
-
-    try {
-      for (let i = 0; i < this.cart.length; i++) {
-        if (!this.isValidCartItem(this.cart[i])) {
-          throw new Error(`Item at position ${i + 1} is not valid.`);
-        }
+  validateCart() {
+    for (let i = 0; i < this.cart.length; i++) {
+      if (!this.isValidCartItem(this.cart[i])) {
+        return Promise.reject(
+          new Error(`Item at position ${i + 1} is not valid.`),
+        );
       }
+    }
+    return Promise.resolve();
+  },
 
-      const transaction = {
-        id: `TRX-${Date.now().toString().slice(-5)}`,
-        customer: customerName || "Guest",
-        date: new Date().toLocaleString("id-ID"),
-        items: [...this.cart],
-        total: total,
-      };
-
-      this.transactions.push(transaction);
-      this.cart = [];
-
-      this.clearScreen();
+  printReceipt(transaction) {
+    try {
       console.log("\n========================================");
       console.log("          PAYMENT SUCCESSFUL!           ");
       console.log(`Order ID : ${transaction.id}`);
       console.log(`Customer : ${transaction.customer}`);
       console.log(`Total    : ${this.formatRupiah(transaction.total)}`);
       console.log("========================================");
-
-      await this.ask("\nPress Enter to continue...");
-      return true;
     } catch (error) {
-      if (error instanceof Error) {
-        this.message = `[!] Checkout failed: ${error.message}`;
-      } else {
-        this.message = "[!] Checkout failed.";
-      }
-      return false;
+      throw new Error("Receipt could not be printed.");
     }
+  },
+
+  checkout(total) {
+    return this.ask("Enter customer name (C to cancel): ")
+      .then((customerName) => {
+        if (customerName.toUpperCase() === "C") {
+          this.message = "[-] Checkout cancelled.";
+          return false;
+        }
+
+        return this.validateCart().then(() => {
+          const transaction = {
+            id: `TRX-${Date.now().toString().slice(-5)}`,
+            customer: customerName || "Guest",
+            date: new Date().toLocaleString("id-ID"),
+            items: [...this.cart],
+            total: total,
+          };
+
+          this.transactions.push(transaction);
+          this.cart = [];
+
+          this.clearScreen();
+          this.printReceipt(transaction);
+
+          return this.ask("\nPress Enter to continue...").then(() => true);
+        });
+      })
+      .catch((error) => {
+        if (error instanceof Error) {
+          this.message = `[!] Checkout failed: ${error.message}`;
+        } else {
+          this.message = "[!] Checkout failed.";
+        }
+        return false;
+      });
   },
 
   async showTransactionHistory() {
