@@ -328,6 +328,9 @@ const rl = readline.createInterface({
 
 const my = {
   trim(text) {
+    if (typeof text !== "string") {
+      throw new TypeError("my.trim expects a string");
+    }
     let start = 0;
     let end = text.length - 1;
     while (start <= end && text[start] === " ") {
