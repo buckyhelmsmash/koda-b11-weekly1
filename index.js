@@ -321,317 +321,318 @@ ichibanSushiMenu.forEach((item) => {
     categories.push(item.category);
   }
 });
-
-let cart = [];
-let transactions = [];
-let message = "";
-let backToMain = false;
-
 const rl = readline.createInterface({
   input: process.stdin,
   output: process.stdout,
 });
 
-function ask(question) {
-  return new Promise((resolve) => {
-    rl.question(question, (answer) => resolve(answer.trim()));
-  });
-}
+const app = {
+  cart: [],
+  transactions: [],
+  message: "",
+  backToMain: false,
 
-function clearScreen() {
-  if (process.stdout.isTTY) {
-    process.stdout.write("\x1b[2J\x1b[3J\x1b[H");
-  }
-}
-
-function showMessage() {
-  if (message) {
-    console.log(`\n${message}`);
-    message = "";
-  }
-}
-
-function formatRupiah(amount) {
-  return `Rp ${amount.toLocaleString("id-ID")}`;
-}
-
-function isValidCartItem(item) {
-  return (
-    typeof item === "object" &&
-    typeof item.id === "number" &&
-    typeof item.name === "string" &&
-    typeof item.price === "number" &&
-    typeof item.qty === "number"
-  );
-}
-
-function getCartTotal() {
-  let total = 0;
-  for (let i = 0; i < cart.length; i++) {
-    total += cart[i].price * cart[i].qty;
-  }
-  return total;
-}
-
-function showNavigation(...options) {
-  console.log("----------------------------------------");
-  options.forEach((option) => console.log(option));
-}
-
-async function start() {
-  while (true) {
-    clearScreen();
-    console.log("\n========================================");
-    console.log("       🍣 ICHIBAN SUSHI CLI 🍣          ");
-    console.log("========================================");
-    console.log("1. Menu List per Category");
-    console.log("2. View Cart & Checkout");
-    console.log("3. Transaction History");
-    console.log("0. Exit");
-    console.log("----------------------------------------");
-    showMessage();
-
-    const choice = await ask("Select option: ");
-
-    switch (choice) {
-      case "1":
-        await showCategories();
-        break;
-      case "2":
-        await showCart();
-        break;
-      case "3":
-        await showTransactionHistory();
-        break;
-      case "0":
-        console.log("\nArigatou gozaimasu! Goodbye!");
-        rl.close();
-        return;
-      default:
-        message = "[!] Invalid option. Please choose 0-3.";
-    }
-  }
-}
-
-async function showCategories() {
-  while (true) {
-    clearScreen();
-    console.log("\n--- MENU CATEGORIES ---");
-    categories.forEach((cat, index) => {
-      console.log(`${index + 1}. ${cat}`);
+  ask(question) {
+    return new Promise((resolve) => {
+      rl.question(question, (answer) => resolve(answer.trim()));
     });
-    showNavigation("B. Back", "M. Back to Main Menu");
-    showMessage();
+  },
 
-    const input = await ask("\nChoose category number: ");
-    const command = input.toUpperCase();
-    if (command === "B" || command === "M") return;
-
-    const catIndex = parseInt(input, 10) - 1;
-    if (catIndex >= 0 && catIndex < categories.length) {
-      await showItemsByCategory(categories[catIndex]);
-      if (backToMain) {
-        backToMain = false;
-        return;
-      }
-    } else {
-      message = "[!] Invalid category number.";
+  clearScreen() {
+    if (process.stdout.isTTY) {
+      process.stdout.write("\x1b[2J\x1b[3J\x1b[H");
     }
-  }
-}
+  },
 
-async function showItemsByCategory(category) {
-  const items = ichibanSushiMenu.filter((item) => item.category === category);
-
-  while (true) {
-    clearScreen();
-    console.log(`\n--- ${category.toUpperCase()} ---`);
-    items.forEach((item) => {
-      const { name, price } = item;
-      console.log(`[ID: ${item.id}] ${name} - ${formatRupiah(price)}`);
-    });
-    console.log("\nEnter item ID to add to cart");
-    showNavigation("B. Back to Categories", "M. Back to Main Menu");
-    showMessage();
-
-    const input = await ask("> ");
-    const command = input.toUpperCase();
-    if (command === "B") return;
-    if (command === "M") {
-      backToMain = true;
-      return;
+  showMessage() {
+    if (this.message) {
+      console.log(`\n${this.message}`);
+      this.message = "";
     }
+  },
 
-    const itemId = parseInt(input, 10);
-    const selectedItem = items.find((item) => item.id === itemId);
+  formatRupiah(amount) {
+    return `Rp ${amount.toLocaleString("id-ID")}`;
+  },
 
-    if (!selectedItem) {
-      message = "[!] Item ID not found in this category.";
-      continue;
-    }
-
-    const qtyInput = await ask(
-      `Quantity for ${selectedItem.name} (C to cancel): `,
+  isValidCartItem(item) {
+    return (
+      typeof item === "object" &&
+      typeof item.id === "number" &&
+      typeof item.name === "string" &&
+      typeof item.price === "number" &&
+      typeof item.qty === "number"
     );
+  },
 
-    if (qtyInput.toUpperCase() === "C") {
-      message = "[-] Add to cart cancelled.";
-      continue;
+  getCartTotal() {
+    let total = 0;
+    for (let i = 0; i < this.cart.length; i++) {
+      total += this.cart[i].price * this.cart[i].qty;
     }
+    return total;
+  },
 
-    const qty = parseInt(qtyInput, 10);
-
-    if (isNaN(qty) || qty <= 0) {
-      message = "[!] Quantity must be a positive number.";
-      continue;
-    }
-
-    addToCart(selectedItem, qty);
-  }
-}
-
-function addToCart(item, qty) {
-  const existing = cart.find((c) => c.id === item.id);
-  if (existing) {
-    existing.qty += qty;
-  } else {
-    cart.push({
-      id: item.id,
-      name: item.name,
-      price: item.price,
-      qty: qty,
-    });
-  }
-  message = `[+] Added ${qty}x ${item.name} to cart.`;
-}
-
-async function showCart() {
-  while (true) {
-    clearScreen();
-    console.log("\n--- YOUR CART ---");
-    if (cart.length === 0) {
-      console.log("Your cart is currently empty.");
-      await ask("\nPress Enter to go back...");
-      return;
-    }
-
-    let grandTotal = 0;
-    cart.forEach((item, index) => {
-      const subtotal = item.price * item.qty;
-      grandTotal += subtotal;
-      console.log(
-        `${index + 1}. ${item.name} (${item.qty}x @ ${formatRupiah(item.price)}) = ${formatRupiah(subtotal)}`,
-      );
-    });
-
-    const [firstItem] = cart;
-    if (firstItem) {
-      console.log(`First item: ${firstItem.name} (${firstItem.qty}x)`);
-    }
-
+  showNavigation(...options) {
     console.log("----------------------------------------");
-    console.log(`TOTAL: ${formatRupiah(getCartTotal())}`);
-    showMessage();
-    console.log("\n1. Checkout");
-    console.log("2. Remove Item");
-    console.log("3. Clear Cart");
-    showNavigation("B. Back", "M. Back to Main Menu");
+    options.forEach((option) => console.log(option));
+  },
 
-    const choice = await ask("> ");
+  async start() {
+    while (true) {
+      this.clearScreen();
+      console.log("\n========================================");
+      console.log("       🍣 ICHIBAN SUSHI CLI 🍣          ");
+      console.log("========================================");
+      console.log("1. Menu List per Category");
+      console.log("2. View Cart & Checkout");
+      console.log("3. Transaction History");
+      console.log("0. Exit");
+      console.log("----------------------------------------");
+      this.showMessage();
 
-    if (choice.toUpperCase() === "B" || choice.toUpperCase() === "M") return;
+      const choice = await this.ask("Select option: ");
 
-    if (choice === "1") {
-      const paid = await checkout(getCartTotal());
-      if (paid) return;
-    } else if (choice === "2") {
-      const idxInput = await ask("Enter item number to remove: ");
-      const idx = parseInt(idxInput, 10) - 1;
-      if (idx >= 0 && idx < cart.length) {
-        const removed = cart.splice(idx, 1)[0];
-        message = `[-] Removed ${removed.name} from cart.`;
+      switch (choice) {
+        case "1":
+          await this.showCategories();
+          break;
+        case "2":
+          await this.showCart();
+          break;
+        case "3":
+          await this.showTransactionHistory();
+          break;
+        case "0":
+          console.log("\nArigatou gozaimasu! Goodbye!");
+          rl.close();
+          return;
+        default:
+          this.message = "[!] Invalid option. Please choose 0-3.";
+      }
+    }
+  },
+
+  async showCategories() {
+    while (true) {
+      this.clearScreen();
+      console.log("\n--- MENU CATEGORIES ---");
+      categories.forEach((cat, index) => {
+        console.log(`${index + 1}. ${cat}`);
+      });
+      this.showNavigation("B. Back", "M. Back to Main Menu");
+      this.showMessage();
+
+      const input = await this.ask("\nChoose category number: ");
+      const command = input.toUpperCase();
+      if (command === "B" || command === "M") return;
+
+      const catIndex = parseInt(input, 10) - 1;
+      if (catIndex >= 0 && catIndex < categories.length) {
+        await this.showItemsByCategory(categories[catIndex]);
+        if (this.backToMain) {
+          this.backToMain = false;
+          return;
+        }
       } else {
-        message = "[!] Invalid item number.";
-      }
-    } else if (choice === "3") {
-      cart = [];
-      message = "[-] Cart cleared.";
-      return;
-    } else {
-      message = "[!] Invalid option.";
-    }
-  }
-}
-
-async function checkout(total) {
-  const customerName = await ask("Enter customer name (C to cancel): ");
-
-  if (customerName.toUpperCase() === "C") {
-    message = "[-] Checkout cancelled.";
-    return false;
-  }
-
-  try {
-    for (let i = 0; i < cart.length; i++) {
-      if (!isValidCartItem(cart[i])) {
-        throw new Error(`Item at position ${i + 1} is not valid.`);
+        this.message = "[!] Invalid category number.";
       }
     }
+  },
 
-    const transaction = {
-      id: `TRX-${Date.now().toString().slice(-5)}`,
-      customer: customerName || "Guest",
-      date: new Date().toLocaleString("id-ID"),
-      items: [...cart],
-      total: total,
-    };
+  async showItemsByCategory(category) {
+    const items = ichibanSushiMenu.filter((item) => item.category === category);
 
-    transactions.push(transaction);
-    cart = [];
+    while (true) {
+      this.clearScreen();
+      console.log(`\n--- ${category.toUpperCase()} ---`);
+      items.forEach((item) => {
+        const { name, price } = item;
+        console.log(`[ID: ${item.id}] ${name} - ${this.formatRupiah(price)}`);
+      });
+      console.log("\nEnter item ID to add to cart");
+      this.showNavigation("B. Back to Categories", "M. Back to Main Menu");
+      this.showMessage();
 
-    clearScreen();
-    console.log("\n========================================");
-    console.log("          PAYMENT SUCCESSFUL!           ");
-    console.log(`Order ID : ${transaction.id}`);
-    console.log(`Customer : ${transaction.customer}`);
-    console.log(`Total    : ${formatRupiah(transaction.total)}`);
-    console.log("========================================");
+      const input = await this.ask("> ");
+      const command = input.toUpperCase();
+      if (command === "B") return;
+      if (command === "M") {
+        this.backToMain = true;
+        return;
+      }
 
-    await ask("\nPress Enter to continue...");
-    return true;
-  } catch (error) {
-    if (error instanceof Error) {
-      message = `[!] Checkout failed: ${error.message}`;
-    } else {
-      message = "[!] Checkout failed.";
-    }
-    return false;
-  }
-}
+      const itemId = parseInt(input, 10);
+      const selectedItem = items.find((item) => item.id === itemId);
 
-async function showTransactionHistory() {
-  clearScreen();
-  console.log("\n--- TRANSACTION HISTORY (SESSION) ---");
-  if (transactions.length === 0) {
-    console.log("No transactions recorded yet in this session.");
-  } else {
-    transactions.forEach((trx, index) => {
-      console.log(
-        `\n#${index + 1} | ${trx.id} | ${trx.date} | Customer: ${trx.customer}`,
+      if (!selectedItem) {
+        this.message = "[!] Item ID not found in this category.";
+        continue;
+      }
+
+      const qtyInput = await this.ask(
+        `Quantity for ${selectedItem.name} (C to cancel): `,
       );
-      trx.items.forEach((item) => {
+
+      if (qtyInput.toUpperCase() === "C") {
+        this.message = "[-] Add to cart cancelled.";
+        continue;
+      }
+
+      const qty = parseInt(qtyInput, 10);
+
+      if (isNaN(qty) || qty <= 0) {
+        this.message = "[!] Quantity must be a positive number.";
+        continue;
+      }
+
+      this.addToCart(selectedItem, qty);
+    }
+  },
+
+  addToCart(item, qty) {
+    const existing = this.cart.find((c) => c.id === item.id);
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      this.cart.push({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        qty: qty,
+      });
+    }
+    this.message = `[+] Added ${qty}x ${item.name} to cart.`;
+  },
+
+  async showCart() {
+    while (true) {
+      this.clearScreen();
+      console.log("\n--- YOUR CART ---");
+      if (this.cart.length === 0) {
+        console.log("Your cart is currently empty.");
+        await this.ask("\nPress Enter to go back...");
+        return;
+      }
+
+      let grandTotal = 0;
+      this.cart.forEach((item, index) => {
+        const subtotal = item.price * item.qty;
+        grandTotal += subtotal;
         console.log(
-          `   - ${item.name} (${item.qty}x) : ${formatRupiah(item.price * item.qty)}`,
+          `${index + 1}. ${item.name} (${item.qty}x @ ${this.formatRupiah(item.price)}) = ${this.formatRupiah(subtotal)}`,
         );
       });
-      console.log(`   Total Paid: ${formatRupiah(trx.total)}`);
-    });
-  }
-  showNavigation("B. Back", "M. Back to Main Menu");
-  let answer = "";
-  while (answer !== "B" && answer !== "M") {
-    answer = (await ask("> ")).toUpperCase();
-  }
-}
 
-start();
+      const [firstItem] = this.cart;
+      if (firstItem) {
+        console.log(`First item: ${firstItem.name} (${firstItem.qty}x)`);
+      }
+
+      console.log("----------------------------------------");
+      console.log(`TOTAL: ${this.formatRupiah(this.getCartTotal())}`);
+      this.showMessage();
+      console.log("\n1. Checkout");
+      console.log("2. Remove Item");
+      console.log("3. Clear Cart");
+      this.showNavigation("B. Back", "M. Back to Main Menu");
+
+      const choice = await this.ask("> ");
+
+      if (choice.toUpperCase() === "B" || choice.toUpperCase() === "M") return;
+
+      if (choice === "1") {
+        const paid = await this.checkout(this.getCartTotal());
+        if (paid) return;
+      } else if (choice === "2") {
+        const idxInput = await this.ask("Enter item number to remove: ");
+        const idx = parseInt(idxInput, 10) - 1;
+        if (idx >= 0 && idx < this.cart.length) {
+          const removed = this.cart.splice(idx, 1)[0];
+          this.message = `[-] Removed ${removed.name} from cart.`;
+        } else {
+          this.message = "[!] Invalid item number.";
+        }
+      } else if (choice === "3") {
+        this.cart = [];
+        this.message = "[-] Cart cleared.";
+        return;
+      } else {
+        this.message = "[!] Invalid option.";
+      }
+    }
+  },
+
+  async checkout(total) {
+    const customerName = await this.ask("Enter customer name (C to cancel): ");
+
+    if (customerName.toUpperCase() === "C") {
+      this.message = "[-] Checkout cancelled.";
+      return false;
+    }
+
+    try {
+      for (let i = 0; i < this.cart.length; i++) {
+        if (!this.isValidCartItem(this.cart[i])) {
+          throw new Error(`Item at position ${i + 1} is not valid.`);
+        }
+      }
+
+      const transaction = {
+        id: `TRX-${Date.now().toString().slice(-5)}`,
+        customer: customerName || "Guest",
+        date: new Date().toLocaleString("id-ID"),
+        items: [...this.cart],
+        total: total,
+      };
+
+      this.transactions.push(transaction);
+      this.cart = [];
+
+      this.clearScreen();
+      console.log("\n========================================");
+      console.log("          PAYMENT SUCCESSFUL!           ");
+      console.log(`Order ID : ${transaction.id}`);
+      console.log(`Customer : ${transaction.customer}`);
+      console.log(`Total    : ${this.formatRupiah(transaction.total)}`);
+      console.log("========================================");
+
+      await this.ask("\nPress Enter to continue...");
+      return true;
+    } catch (error) {
+      if (error instanceof Error) {
+        this.message = `[!] Checkout failed: ${error.message}`;
+      } else {
+        this.message = "[!] Checkout failed.";
+      }
+      return false;
+    }
+  },
+
+  async showTransactionHistory() {
+    this.clearScreen();
+    console.log("\n--- TRANSACTION HISTORY (SESSION) ---");
+    if (this.transactions.length === 0) {
+      console.log("No transactions recorded yet in this session.");
+    } else {
+      this.transactions.forEach((trx, index) => {
+        console.log(
+          `\n#${index + 1} | ${trx.id} | ${trx.date} | Customer: ${trx.customer}`,
+        );
+        trx.items.forEach((item) => {
+          console.log(
+            `   - ${item.name} (${item.qty}x) : ${this.formatRupiah(item.price * item.qty)}`,
+          );
+        });
+        console.log(`   Total Paid: ${this.formatRupiah(trx.total)}`);
+      });
+    }
+    this.showNavigation("B. Back", "M. Back to Main Menu");
+    let answer = "";
+    while (answer !== "B" && answer !== "M") {
+      answer = (await this.ask("> ")).toUpperCase();
+    }
+  },
+};
+
+app.start();
