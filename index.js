@@ -637,7 +637,7 @@ const app = {
     }
   },
 
-  checkout(total) {
+  async checkout(total) {
     return this.ask("Enter customer name (C to cancel): ")
       .then((customerName) => {
         if (customerName.toUpperCase() === "C") {
