@@ -326,6 +326,24 @@ const rl = readline.createInterface({
   output: process.stdout,
 });
 
+const my = {
+  trim(text) {
+    let start = 0;
+    let end = text.length - 1;
+    while (start <= end && text[start] === " ") {
+      start += 1;
+    }
+    while (end >= start && text[end] === " ") {
+      end -= 1;
+    }
+    let result = "";
+    for (let i = start; i <= end; i++) {
+      result += text[i];
+    }
+    return result;
+  },
+};
+
 const app = {
   cart: [],
   transactions: [],
@@ -334,7 +352,7 @@ const app = {
 
   ask(question) {
     return new Promise((resolve) => {
-      rl.question(question, (answer) => resolve(answer.trim()));
+      rl.question(question, (answer) => resolve(my.trim(answer)));
     });
   },
 
