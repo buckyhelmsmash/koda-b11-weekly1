@@ -4,6 +4,13 @@ A command line ordering app for an Ichiban Sushi menu. You browse the menu by ca
 
 ## Run
 
+Requirements:
+
+- Node.js 18 or newer..
+- An internet connection, because the menu is loaded from GitHub when the app starts.
+
+No packages need to be installed. The app uses only Node.js built-in modules.
+
 ```sh
 node index.js
 ```
@@ -110,9 +117,9 @@ The menu is stored in `menu.json`, shaped like a web API response. The item arra
 
 The menu has 90 items in 8 categories. The IDs run from 1 to 91 and skip 55. The program never changes this array.
 
-`app.fetchMenu()` loads `menu.json` from GitHub with `fetch`, using the raw URL of a pinned commit. It checks `response.ok`, throws `Request failed with status <code>` when the request fails, and returns `body.data`. `start()` runs it once before the main menu appears. If the request fails, the app prints `[!] Could not load the menu` and stops. The app needs an internet connection to start.
+`app.fetchMenu()` loads `menu.json` from GitHub with `fetch`, using the raw URL of a pinned commit. It checks `response.ok`, throws `Request failed with status <code>` when the request fails, and returns `body.data`. `start()` runs it once before the main menu appears and stores the result in `app.menu`. If the request fails, the app prints `[!] Could not load the menu` and stops. The app needs an internet connection to start.
 
-`buildCategories()` is built from the menu with `forEach` and `includes`, so each category name appears once in menu order. It runs in `start()` right after the fetch.
+`app.buildCategories()` fills `app.categories` from `app.menu` with `forEach` and `includes`, so each category name appears once in menu order. `start()` runs it right after the fetch.
 
 ### The my object
 
@@ -136,6 +143,8 @@ The menu has 90 items in 8 categories. The IDs run from 1 to 91 and skip 55. The
 | `transactions`                  | The list of paid orders.                                                                                                                                                      |
 | `message`                       | A pending status line, such as `[+] Added 2x Tamago Sushi to cart.`                                                                                                           |
 | `backToMain`                    | A flag that tells `showCategories` to return as soon as the item screen ends, so `m` jumps to the main menu in one step.                                                      |
+| `menu`                          | The item array loaded from `menu.json` by `fetchMenu()`.                                                                                                                      |
+| `categories`                    | The unique category names, built from `menu` by `buildCategories()`.                                                                                                          |
 | `ask(question)`                 | Prints a question and returns a Promise with the typed answer, already passed through `my.trim`. Callers use `await`.                                                         |
 | `clearScreen()`                 | Writes the ANSI escape codes `\x1b[2J\x1b[3J\x1b[H`, which erase the screen and scrollback and move the cursor to the top. It does nothing when the output is not a terminal. |
 | `showMessage()`                 | Prints `message` if it is set, then empties it so it shows only once.                                                                                                         |
@@ -143,6 +152,7 @@ The menu has 90 items in 8 categories. The IDs run from 1 to 91 and skip 55. The
 | `isValidCartItem(item)`         | Checks each field type of a cart item with `typeof`.                                                                                                                          |
 | `getCartTotal()`                | Sums `price * qty` over the cart with a `for` loop.                                                                                                                           |
 | `showNavigation(...options)`    | Prints a divider, then each navigation line. The rest parameter collects the lines.                                                                                           |
+| `buildCategories()`             | Fills `categories` from `menu`, so each category name appears once in menu order.                                                                                             |
 | `fetchMenu()`                   | Loads `menu.json` from GitHub with `fetch` and returns the item array.                                                                                                        |
 | `start()`                       | Loads the menu, then draws the main menu and runs the `switch` on the chosen option.                                                                                          |
 | `showCategories()`              | Draws the category list and opens the item screen.                                                                                                                            |
