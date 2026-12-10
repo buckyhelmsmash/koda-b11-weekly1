@@ -106,7 +106,7 @@ The menu is stored in `menu.json`, shaped like a web API response. The item arra
 
 The menu has 90 items in 8 categories. The IDs run from 1 to 91 and skip 55. The program never changes this array.
 
-`app.fetchMenu()` reads the file, turns it into a data URL with `encodeURIComponent`, and loads it with `fetch`. It returns `body.data`, and `start()` runs it once before the main menu appears. If the file is missing or broken, the app prints `[!] Could not load the menu` and stops.
+`app.fetchMenu()` loads `menu.json` from GitHub with `fetch`, using the raw URL of a pinned commit. It checks `response.ok`, throws `Request failed with status <code>` when the request fails, and returns `body.data`. `start()` runs it once before the main menu appears. If the request fails, the app prints `[!] Could not load the menu` and stops. The app needs an internet connection to start.
 
 `buildCategories()` is built from the menu with `forEach` and `includes`, so each category name appears once in menu order. It runs in `start()` right after the fetch.
 
@@ -139,7 +139,7 @@ The menu has 90 items in 8 categories. The IDs run from 1 to 91 and skip 55. The
 | `isValidCartItem(item)`         | Checks each field type of a cart item with `typeof`.                                                                                                                          |
 | `getCartTotal()`                | Sums `price * qty` over the cart with a `for` loop.                                                                                                                           |
 | `showNavigation(...options)`    | Prints a divider, then each navigation line. The rest parameter collects the lines.                                                                                           |
-| `fetchMenu()`                   | Reads `menu.json`, loads it with `fetch` on a data URL, and returns the item array.                                                                                           |
+| `fetchMenu()`                   | Loads `menu.json` from GitHub with `fetch` and returns the item array.                                                                                                        |
 | `start()`                       | Loads the menu, then draws the main menu and runs the `switch` on the chosen option.                                                                                          |
 | `showCategories()`              | Draws the category list and opens the item screen.                                                                                                                            |
 | `showItemsByCategory(category)` | Draws the items of one category, validates the item ID and quantity, and adds to the cart.                                                                                    |
