@@ -55,7 +55,11 @@ A failed print never loses the order, because the order is saved before the firs
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B[Main menu]
+    A([Start]) --> S[Fetch menu from GitHub]
+    S -->|request fails| T{Print load error}
+    T --> X([Exit])
+    S -->|request ok| U[Build categories]
+    U --> B[Main menu]
     B -->|1| C[Category list]
     B -->|2| D[Cart]
     B -->|3| E[Transaction history]
