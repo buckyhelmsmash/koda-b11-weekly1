@@ -1,5 +1,4 @@
 const readline = require("readline");
-const fs = require("fs");
 
 let ichibanSushiMenu = [];
 
@@ -128,9 +127,12 @@ const app = {
   },
 
   async fetchMenu() {
-    const text = fs.readFileSync("./menu.json", "utf8");
-    const url = `data:application/json,${encodeURIComponent(text)}`;
-    const response = await fetch(url);
+    const response = await fetch(
+      "https://raw.githubusercontent.com/buckyhelmsmash/koda-b11-weekly1/6d9ce04a65778e9d5833e94ce86236c9bf512a8b/menu.json",
+    );
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
+    }
     const body = await response.json();
     return body.data;
   },
