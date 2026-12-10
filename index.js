@@ -1,17 +1,5 @@
 const readline = require("readline");
 
-let ichibanSushiMenu = [];
-
-const categories = [];
-
-function buildCategories() {
-  categories.length = 0;
-  ichibanSushiMenu.forEach((item) => {
-    if (!categories.includes(item.category)) {
-      categories.push(item.category);
-    }
-  });
-}
 const rl = readline.createInterface({
   input: process.stdin,
   output: process.stdout,
@@ -79,6 +67,17 @@ const app = {
   transactions: [],
   message: "",
   backToMain: false,
+  menu: [],
+  categories: [],
+
+  buildCategories() {
+    this.categories = [];
+    this.menu.forEach((item) => {
+      if (!this.categories.includes(item.category)) {
+        this.categories.push(item.category);
+      }
+    });
+  },
 
   ask(question) {
     return new Promise((resolve) => {
@@ -139,8 +138,8 @@ const app = {
 
   async start() {
     try {
-      ichibanSushiMenu = await this.fetchMenu();
-      buildCategories();
+      this.menu = await this.fetchMenu();
+      this.buildCategories();
     } catch (error) {
       console.log("[!] Could not load the menu");
       console.log(error.message);
@@ -186,7 +185,7 @@ const app = {
     while (true) {
       this.clearScreen();
       console.log("\n--- MENU CATEGORIES ---");
-      my.each(categories, (cat, index) => {
+      my.each(this.categories, (cat, index) => {
         console.log(`${index + 1}. ${cat}`);
       });
       this.showNavigation("B. Back", "M. Back to Main Menu");
@@ -197,8 +196,8 @@ const app = {
       if (command === "B" || command === "M") return;
 
       const catIndex = parseInt(input, 10) - 1;
-      if (catIndex >= 0 && catIndex < categories.length) {
-        await this.showItemsByCategory(categories[catIndex]);
+      if (catIndex >= 0 && catIndex < this.categories.length) {
+        await this.showItemsByCategory(this.categories[catIndex]);
         if (this.backToMain) {
           this.backToMain = false;
           return;
@@ -210,7 +209,7 @@ const app = {
   },
 
   async showItemsByCategory(category) {
-    const items = ichibanSushiMenu.filter((item) => item.category === category);
+    const items = this.menu.filter((item) => item.category === category);
 
     while (true) {
       this.clearScreen();
