@@ -1,0 +1,28 @@
+{
+  "name": "koda-b11-weekly1",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "A CLI program for Ichiban Sushu Order managment",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buckyhelmsmash/koda-b11-weekly1.git"
+  },
+  "keywords": [
+    "KodaAcademy",
+    "CLI",
+    "NodeJs"
+  ],
+  "author": "buckyhelmsmash",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/buckyhelmsmash/koda-b11-weekly1/issues"
+  },
+  "homepage": "https://github.com/buckyhelmsmash/koda-b11-weekly1#readme",
+  "dependencies": {
+    "@inquirer/prompts": "^9.0.0"
+  }
+}
