@@ -39,7 +39,7 @@ const my = {
     return new Promise((resolve) => setTimeout(resolve, ms));
   },
 
-  async showLoading(durationMs) {
+  async showLoading(message = "Processing...", durationMs) {
     if (!process.stdout.isTTY) {
       await this.sleep(durationMs);
       return;
@@ -50,7 +50,7 @@ const my = {
     for (let elapsed = 0; elapsed <= durationMs; elapsed += step) {
       const filled = Math.round((elapsed / durationMs) * width);
       const bar = "#".repeat(filled) + "-".repeat(width - filled);
-      process.stdout.write(`\rPrinting receipt [${bar}]`);
+      process.stdout.write(`\r${message} [${bar}]`);
       await this.sleep(step);
     }
     process.stdout.write("\x1b[K");
@@ -127,14 +127,27 @@ const app = {
   },
 
   async start() {
+    this.clearScreen();
+
     try {
-      this.menu = await this.fetchMenu();
+      const [menu] = await Promise.all([
+        this.fetchMenu(),
+        my.showLoading("Loading Menu", 1500),
+      ]);
+      this.menu = menu;
       this.buildCategories();
     } catch (error) {
+      process.stdout.write("\x1b[K\n");
       console.log("[!] Could not load the menu");
       console.log(error.message);
+      await my.sleep(1500);
       return;
     }
+    this.clearScreen();
+    console.log("[+] Menu loaded successfully.");
+    await my.sleep(500);
+    await my.showLoading("Staring Ichiban Sushi Menu Order App", 1500);
+    await my.sleep(500);
 
     let running = true;
     while (running) {
@@ -353,7 +366,7 @@ const app = {
     while (!printed) {
       attempt += 1;
       this.clearScreen();
-      await my.showLoading(100 + attempt * 200);
+      await my.showLoading("Printing receipt", 100 + attempt * 200);
 
       try {
         my.printGacha(lines, attempt);
