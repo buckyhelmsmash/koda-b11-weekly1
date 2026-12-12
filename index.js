@@ -1,4 +1,5 @@
 import { input, number, select, Separator } from "@inquirer/prompts";
+import cliSpinners from "cli-spinners";
 
 const my = {
   trim(text) {
@@ -39,21 +40,27 @@ const my = {
     return new Promise((resolve) => setTimeout(resolve, ms));
   },
 
-  async showLoading(message = "Processing...", durationMs) {
+  async showLoading(
+    message = "Processing...",
+    durationMs,
+    spinnerName = "fish",
+  ) {
+    const spinner = cliSpinners[spinnerName];
+    const endAt = Date.now() + durationMs;
+
     if (!process.stdout.isTTY) {
       await this.sleep(durationMs);
       return;
     }
 
-    const width = 20;
-    const step = 50;
-    for (let elapsed = 0; elapsed <= durationMs; elapsed += step) {
-      const filled = Math.round((elapsed / durationMs) * width);
-      const bar = "#".repeat(filled) + "-".repeat(width - filled);
-      process.stdout.write(`\r${message} [${bar}]`);
-      await this.sleep(step);
+    let frame = 0;
+    while (Date.now() < endAt) {
+      const mark = spinner.frames[frame % spinner.frames.length];
+      process.stdout.write(`\r${mark} ${message}`);
+      frame += 1;
+      await this.sleep(spinner.interval);
     }
-    process.stdout.write("\x1b[K");
+    process.stdout.write("\r\x1b[K");
   },
 };
 
@@ -366,7 +373,7 @@ const app = {
     while (!printed) {
       attempt += 1;
       this.clearScreen();
-      await my.showLoading("Printing receipt", 100 + attempt * 200);
+      await my.showLoading("Printing receipt", 100 + attempt * 200, "dots");
 
       try {
         my.printGacha(lines, attempt);
