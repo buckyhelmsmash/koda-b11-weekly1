@@ -38,7 +38,7 @@ export function addToCart(item, qty) {
       id: item.id,
       name: item.name,
       price: item.price,
-      qty: qty,
+      qty,
     });
   }
 }

@@ -6,7 +6,7 @@ export function saveTransaction(customerName, total) {
     customer: customerName || "Guest",
     date: new Date().toLocaleString("id-ID"),
     items: [...state.cart],
-    total: total,
+    total,
   };
 
   state.transactions.push(transaction);
