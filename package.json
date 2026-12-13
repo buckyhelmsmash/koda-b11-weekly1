@@ -5,7 +5,9 @@
   "description": "A CLI program for Ichiban Sushu Order managment",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "repository": {
     "type": "git",
@@ -25,5 +27,10 @@
   "dependencies": {
     "@inquirer/prompts": "^9.0.0",
     "cli-spinners": "^3.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   }
 }
