@@ -34,7 +34,11 @@ async function start() {
   console.log("[+] Menu loaded successfully.");
   await my.sleep(500);
 
-  let next = { screen: "main", data: {}, message: "" };
+  let next = {
+    screen: "main",
+    data: {},
+    message: "",
+  };
 
   while (next.screen !== "exit") {
     next = await screens[next.screen]({ ...next.data, message: next.message });
