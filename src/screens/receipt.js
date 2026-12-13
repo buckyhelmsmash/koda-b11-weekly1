@@ -9,7 +9,7 @@ export async function printReceipt(lines) {
   while (!printed) {
     attempt += 1;
     clearScreen();
-    await my.showLoading("Printing receipt", 100 + attempt * 200, "dots");
+    await my.showLoading("Printing receipt", 100 + attempt * 200);
 
     try {
       my.printGacha(lines, attempt);

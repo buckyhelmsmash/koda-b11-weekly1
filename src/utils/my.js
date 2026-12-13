@@ -42,7 +42,7 @@ const my = {
   async showLoading(
     message = "Processing...",
     durationMs,
-    spinnerName = "dots",
+    spinnerName = "fish",
   ) {
     const spinner = cliSpinners[spinnerName];
     const endAt = Date.now() + durationMs;
@@ -55,7 +55,7 @@ const my = {
     let frame = 0;
     while (Date.now() < endAt) {
       const mark = spinner.frames[frame % spinner.frames.length];
-      process.stdout.write(`\r${mark} ${message}`);
+      process.stdout.write(`\r${mark} ${message} ${mark}`);
       frame += 1;
       await this.sleep(spinner.interval);
     }
