@@ -1,8 +1,6 @@
 import { input } from "@inquirer/prompts";
-import { state } from "../state/index.js";
 import { getCartTotal, validateCart, clearCart } from "../state/cart.js";
 import { saveTransaction } from "../state/transaction.js";
-import { clearScreen } from "../utils/terminal.js";
 import { formatRupiah } from "../utils/format.js";
 import { printReceipt } from "./receipt.js";
 

@@ -11,7 +11,16 @@ export default [
         ...globals.node,
       },
     },
-    rules: {},
+    rules: {
+      "no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+    },
   },
   {
     ignores: ["node_modules/"],

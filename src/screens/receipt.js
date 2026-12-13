@@ -14,7 +14,7 @@ export async function printReceipt(lines) {
     try {
       my.printGacha(lines, attempt);
       printed = true;
-    } catch (error) {
+    } catch (_) {
       console.log("========================================");
       console.log("          RECEIPT NOT PRINTED           ");
       console.log(`Attempt ${attempt} failed. The printer ink is empty.`);
