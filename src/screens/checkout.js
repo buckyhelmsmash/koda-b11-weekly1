@@ -1,7 +1,7 @@
 import { input } from "@inquirer/prompts";
 import { getCartTotal, validateCart, clearCart } from "../state/cart.js";
 import { saveTransaction } from "../state/transaction.js";
-import { formatRupiah } from "../utils/format.js";
+import { formatRupiah, formatDate } from "../utils/format.js";
 import { printReceipt } from "./receipt.js";
 
 export async function checkoutScreen() {
@@ -26,6 +26,7 @@ export async function checkoutScreen() {
         "          PAYMENT SUCCESSFUL!           ",
         `Order ID : ${transaction.id}`,
         `Customer : ${transaction.customer}`,
+        `Date     : ${formatDate(transaction.date)}`,
         `Total    : ${formatRupiah(transaction.total)}`,
         "========================================",
       ];

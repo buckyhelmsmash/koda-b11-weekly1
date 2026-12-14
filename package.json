@@ -26,7 +26,8 @@
   "homepage": "https://github.com/buckyhelmsmash/koda-b11-weekly1#readme",
   "dependencies": {
     "@inquirer/prompts": "^9.0.0",
-    "cli-spinners": "^3.4.0"
+    "cli-spinners": "^3.4.0",
+    "date-fns": "^4.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

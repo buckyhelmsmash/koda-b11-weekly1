@@ -1,7 +1,7 @@
 import { input } from "@inquirer/prompts";
 import { state } from "../state/index.js";
 import { clearScreen } from "../utils/terminal.js";
-import { formatRupiah } from "../utils/format.js";
+import { formatRupiah, formatDate } from "../utils/format.js";
 
 export async function historyScreen() {
   clearScreen();
@@ -12,7 +12,7 @@ export async function historyScreen() {
   } else {
     state.transactions.forEach((trx, index) => {
       console.log(
-        `\n#${index + 1} | ${trx.id} | ${trx.date} | Customer: ${trx.customer}`,
+        `\n#${index + 1} | ${trx.id} | ${formatDate(trx.date)} | Customer: ${trx.customer}`,
       );
       trx.items.forEach((item) => {
         console.log(
